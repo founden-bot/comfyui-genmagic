@@ -20,7 +20,7 @@ from urllib.parse import quote, urlparse
 
 import requests
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BASE_URL = os.environ.get("GENMAGIC_BASE_URL", "https://genmagic.co").rstrip("/")
 CLIENT_HEADER = f"comfyui/{VERSION}"
 USER_AGENT = f"comfyui-genmagic/{VERSION}"
@@ -30,7 +30,11 @@ KEY_URL = f"https://genmagic.co/get-api-key?{UTM}"
 PRICING_URL = f"https://genmagic.co/pricing?{UTM}"
 
 # Hosts GenMagic serves generated media from. Media is downloaded from these only.
-MEDIA_HOSTS = ("genmagic.co", "tlwdqzfibvgektzgdfqa.supabase.co")
+MEDIA_HOSTS = (
+    "genmagic.co",
+    "axrsv1b9sa2ny4qv.public.blob.vercel-storage.com",
+    "tlwdqzfibvgektzgdfqa.supabase.co",
+)
 MAX_MEDIA_BYTES = 200 * 1024 * 1024
 
 SETTING_ID = "GenMagic.APIKey"
@@ -164,6 +168,10 @@ class GenMagicClient:
 
     def image(self, body: dict[str, Any]) -> tuple[dict[str, Any], Metering]:
         res = self._request("POST", "/api/v1/images/generations", body=body, timeout=240)
+        return res.json(), Metering.from_headers(res.headers)
+
+    def image_edit(self, body: dict[str, Any]) -> tuple[dict[str, Any], Metering]:
+        res = self._request("POST", "/api/v1/images/edits", body=body, timeout=240)
         return res.json(), Metering.from_headers(res.headers)
 
     def speech(self, body: dict[str, Any]) -> tuple[bytes, Metering]:
