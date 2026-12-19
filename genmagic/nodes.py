@@ -316,7 +316,7 @@ class GenMagicRemoveBackground(_GenMagicNode):
         }
 
     @classmethod
-    def VALIDATE_INPUTS(cls):  # noqa: N802
+    def VALIDATE_INPUTS(cls, **kwargs):  # noqa: N802
         return True
 
     def generate(self, image, seed):
