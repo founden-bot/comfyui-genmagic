@@ -140,10 +140,11 @@ class GenMagicVideo(_GenMagicNode):
             "optional": {
                 "first_frame": ("IMAGE", {"tooltip": "Optional image the clip opens on (image-to-video)."}),
                 "last_frame": ("IMAGE", {"tooltip": "Optional image the clip ends on, for models that take one."}),
+                "reference_image": ("IMAGE", {"tooltip": "Optional character or product reference image (for Wan 3.0, Seedance 2.5, Veo 3.1)."}),
             },
         }
 
-    def generate(self, prompt, model, aspect_ratio, duration, resolution, sound, seed, first_frame=None, last_frame=None):
+    def generate(self, prompt, model, aspect_ratio, duration, resolution, sound, seed, first_frame=None, last_frame=None, reference_image=None):
         body: dict[str, Any] = {"prompt": _require(prompt, "The prompt"), "aspect_ratio": aspect_ratio}
         chosen = catalog.chosen(model)
         if chosen:
@@ -164,6 +165,8 @@ class GenMagicVideo(_GenMagicNode):
             body["image"] = image_data_url(first_frame)
         if last_frame is not None:
             body["last_frame"] = image_data_url(last_frame)
+        if reference_image is not None:
+            body["references"] = [image_data_url(reference_image)]
 
         client = GenMagicClient()
         job = client.create_video(body)
@@ -293,8 +296,46 @@ class GenMagicText(_GenMagicNode):
         return (text, metering.describe(result.get("model") or chosen))
 
 
+class GenMagicRemoveBackground(_GenMagicNode):
+    DESCRIPTION = (
+        "Remove the background from a product photo or portrait using Recraft Remove Background via GenMagic. "
+        "Returns a clean transparent cutout for e-commerce packshots, thumbnails, and compositing."
+    )
+    RETURN_TYPES = ("IMAGE", "STRING")
+    RETURN_NAMES = ("image", "info")
+    OUTPUT_TOOLTIPS = ("The cutout image.", "The model that ran, the cost and the balance left.")
+    FUNCTION = "generate"
+
+    @classmethod
+    def INPUT_TYPES(cls):  # noqa: N802
+        return {
+            "required": {
+                "image": ("IMAGE", {"tooltip": "Product photo or portrait to cut out."}),
+                "seed": _seed_input(),
+            }
+        }
+
+    @classmethod
+    def VALIDATE_INPUTS(cls):  # noqa: N802
+        return True
+
+    def generate(self, image, seed):
+        body: dict[str, Any] = {"model": "recraft/remove-background", "image": image_data_url(image)}
+        client = GenMagicClient()
+        result, metering = client.image_edit(body)
+        images = []
+        for item in result.get("data") or []:
+            source = item.get("url") or (f"data:image/png;base64,{item['b64_json']}" if item.get("b64_json") else "")
+            if source:
+                images.append(bytes_to_tensor(client.fetch_media(source)))
+        if not images:
+            raise GenMagicError(502, "no_image", "GenMagic returned no cutout image")
+        return (stack_images(images), metering.describe(result.get("model") or "recraft/remove-background"))
+
+
 NODE_CLASS_MAPPINGS = {
     "GenMagicImage": GenMagicImage,
+    "GenMagicRemoveBackground": GenMagicRemoveBackground,
     "GenMagicVideo": GenMagicVideo,
     "GenMagicSpeech": GenMagicSpeech,
     "GenMagicMusic": GenMagicMusic,
@@ -303,6 +344,7 @@ NODE_CLASS_MAPPINGS = {
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "GenMagicImage": "GenMagic Image",
+    "GenMagicRemoveBackground": "GenMagic Remove Background",
     "GenMagicVideo": "GenMagic Video",
     "GenMagicSpeech": "GenMagic Speech",
     "GenMagicMusic": "GenMagic Music",
