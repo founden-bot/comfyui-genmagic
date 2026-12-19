@@ -11,7 +11,8 @@ Generate **images, video, speech, music and text** from 450+ AI models inside Co
 | Node | What it does | Output |
 | --- | --- | --- |
 | **GenMagic Image** | Text-to-image with any image model, 1 to 4 images. Connect `reference` to transform an image (image-to-image). | `IMAGE`, `info` |
-| **GenMagic Video** | Text-to-video with any video model, clip length, resolution and sound. Connect `first_frame` (and `last_frame` on models that take one) to animate an image (image-to-video). | `VIDEO`, `info` |
+| **GenMagic Remove Background** | One-node transparent cutout for e-commerce packshots and portraits via Recraft Remove Background. | `IMAGE`, `info` |
+| **GenMagic Video** | Text-to-video with any video model (Wan 3.0, Seedance 2.5, Veo 3.1, HappyWan, Hailuo, Runway), clip length, resolution and sound. Connect `first_frame`, `last_frame`, or `reference_image` for frame-locked or character/product-consistent clips. | `VIDEO`, `info` |
 | **GenMagic Speech** | Text to speech, read verbatim, optional voice. | `AUDIO`, `info` |
 | **GenMagic Music** | An original track from a description (genre, mood, instruments, tempo). | `AUDIO`, `info` |
 | **GenMagic Text** | Any of 360+ language models, with an optional image to read. Good for writing prompts for the other nodes. | `STRING`, `info` |
@@ -45,6 +46,7 @@ ComfyUI reruns a node only when one of its inputs changes, so queueing the same 
 
 The `example_workflows` folder (shown in ComfyUI's template browser under this pack) has:
 
+- **ecommerce_product_video_ad**: loads a product packshot, cuts out the background with GenMagic Remove Background, stages a lifestyle shot on Nano Banana 2.1, and animates a 9:16 Wan 3.0 product ad clip.
 - **text_to_image**: GenMagic Text writes a prompt, GenMagic Image draws it.
 - **image_to_video**: an image animated into a clip with GenMagic Video.
 - **speech_and_music**: a voice line and a music track.
