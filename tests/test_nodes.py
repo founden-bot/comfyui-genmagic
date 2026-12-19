@@ -86,6 +86,7 @@ class ErrorTests(unittest.TestCase):
         self.assertIn("No image model 'x'", message)
 
     def test_media_is_only_downloaded_from_genmagic(self):
+        self.assertIn("axrsv1b9sa2ny4qv.public.blob.vercel-storage.com", client.MEDIA_HOSTS)
         with mock.patch("requests.get") as get:
             with self.assertRaises(client.GenMagicError):
                 client.GenMagicClient(api_key="gm_test").fetch_media("https://evil.example/clip.mp4")
