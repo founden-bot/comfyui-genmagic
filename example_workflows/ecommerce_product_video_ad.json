@@ -1,0 +1,130 @@
+{
+  "last_node_id": 6,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [40, 120],
+      "size": [280, 320],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "outputs": [
+        { "name": "IMAGE", "type": "IMAGE", "links": [1, 2], "slot_index": 0 },
+        { "name": "MASK", "type": "MASK", "links": null }
+      ],
+      "properties": { "Node name for S&R": "LoadImage" },
+      "widgets_values": ["product_packshot.png", "image"]
+    },
+    {
+      "id": 2,
+      "type": "GenMagicRemoveBackground",
+      "pos": [380, 40],
+      "size": [280, 120],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        { "name": "image", "type": "IMAGE", "link": 1 }
+      ],
+      "outputs": [
+        { "name": "image", "type": "IMAGE", "links": [3], "slot_index": 0 },
+        { "name": "info", "type": "STRING", "links": null }
+      ],
+      "properties": { "Node name for S&R": "GenMagicRemoveBackground" },
+      "widgets_values": [0, "fixed"]
+    },
+    {
+      "id": 3,
+      "type": "SaveImage",
+      "pos": [720, 40],
+      "size": [280, 260],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        { "name": "images", "type": "IMAGE", "link": 3 }
+      ],
+      "properties": {},
+      "widgets_values": ["genmagic_cutout"]
+    },
+    {
+      "id": 4,
+      "type": "GenMagicImage",
+      "pos": [380, 220],
+      "size": [340, 260],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        { "name": "reference", "type": "IMAGE", "link": 2 }
+      ],
+      "outputs": [
+        { "name": "images", "type": "IMAGE", "links": [4], "slot_index": 0 },
+        { "name": "info", "type": "STRING", "links": null }
+      ],
+      "properties": { "Node name for S&R": "GenMagicImage" },
+      "widgets_values": [
+        "Place this exact product on a sunlit travertine stone podium beside soft botanical shadows, editorial e-commerce photography, keep the packaging and label exact.",
+        "google/gemini-nano-banana-2.1",
+        "1024x1792",
+        1,
+        0,
+        "fixed"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "GenMagicVideo",
+      "pos": [780, 340],
+      "size": [340, 280],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        { "name": "first_frame", "type": "IMAGE", "link": 4 }
+      ],
+      "outputs": [
+        { "name": "video", "type": "VIDEO", "links": [5], "slot_index": 0 },
+        { "name": "info", "type": "STRING", "links": null }
+      ],
+      "properties": { "Node name for S&R": "GenMagicVideo" },
+      "widgets_values": [
+        "Slow, smooth studio dolly-in around the product as warm sunlight glides across the label. Clean commercial lighting, crisp focus.",
+        "alibaba/wan-3.0",
+        "9:16",
+        5,
+        "720p",
+        "on",
+        0,
+        "fixed"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "SaveVideo",
+      "pos": [1180, 340],
+      "size": [280, 220],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        { "name": "video", "type": "VIDEO", "link": 5 }
+      ],
+      "properties": {},
+      "widgets_values": ["genmagic_product_ad", "auto", "auto"]
+    }
+  ],
+  "links": [
+    [1, 1, 0, 2, 0, "IMAGE"],
+    [2, 1, 0, 4, 0, "IMAGE"],
+    [3, 2, 0, 3, 0, "IMAGE"],
+    [4, 4, 0, 5, 0, "IMAGE"],
+    [5, 5, 0, 6, 0, "VIDEO"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": { "ds": { "scale": 0.9, "offset": [0, 0] } },
+  "version": 0.4
+}
