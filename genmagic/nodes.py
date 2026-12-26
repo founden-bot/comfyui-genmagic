@@ -7,16 +7,19 @@ not billed again: change the seed (or set it to randomize) for a new take.
 
 from __future__ import annotations
 
+import json
 import time
 from typing import Any
 
 from . import catalog
 from .client import GenMagicClient, GenMagicError
-from .media import audio_from_bytes, bytes_to_tensor, image_data_url, stack_images, video_from_bytes
+from .media import audio_from_bytes, bytes_to_tensor, cutout_from_bytes, image_data_url, stack_images, video_from_bytes
 
 CATEGORY = "GenMagic"
 VIDEO_WAIT_SECONDS = 15 * 60
 VIDEO_POLL_SECONDS = 5
+BATCH_WAIT_SECONDS = 30 * 60
+BATCH_POLL_SECONDS = 10
 
 
 def _model_input(kind: str, tooltip: str) -> tuple:
@@ -299,11 +302,15 @@ class GenMagicText(_GenMagicNode):
 class GenMagicRemoveBackground(_GenMagicNode):
     DESCRIPTION = (
         "Remove the background from a product photo or portrait using Recraft Remove Background via GenMagic. "
-        "Returns a clean transparent cutout for e-commerce packshots, thumbnails, and compositing."
+        "Returns a transparent cutout for e-commerce packshots, thumbnails and compositing, and its mask."
     )
-    RETURN_TYPES = ("IMAGE", "STRING")
-    RETURN_NAMES = ("image", "info")
-    OUTPUT_TOOLTIPS = ("The cutout image.", "The model that ran, the cost and the balance left.")
+    RETURN_TYPES = ("IMAGE", "STRING", "MASK")
+    RETURN_NAMES = ("image", "info", "mask")
+    OUTPUT_TOOLTIPS = (
+        "The cutout with its transparency: Save Image writes a transparent PNG.",
+        "The model that ran, the cost and the balance left.",
+        "White where the subject is, for placing it over another picture.",
+    )
     FUNCTION = "generate"
 
     @classmethod
@@ -323,20 +330,191 @@ class GenMagicRemoveBackground(_GenMagicNode):
         body: dict[str, Any] = {"model": "recraft/remove-background", "image": image_data_url(image)}
         client = GenMagicClient()
         result, metering = client.image_edit(body)
-        images = []
         for item in result.get("data") or []:
             source = item.get("url") or (f"data:image/png;base64,{item['b64_json']}" if item.get("b64_json") else "")
             if source:
-                images.append(bytes_to_tensor(client.fetch_media(source)))
-        if not images:
-            raise GenMagicError(502, "no_image", "GenMagic returned no cutout image")
-        return (stack_images(images), metering.describe(result.get("model") or "recraft/remove-background"))
+                cutout, mask = cutout_from_bytes(client.fetch_media(source))
+                return (cutout, metering.describe(result.get("model") or "recraft/remove-background"), mask)
+        raise GenMagicError(502, "no_image", "GenMagic returned no cutout image")
+
+
+class GenMagicBatch(_GenMagicNode):
+    DESCRIPTION = (
+        "Run a multi-asset video or image batch through GenMagic's Batch API (1 to 12 items on pay-as-you-go, "
+        "up to 100 items on monthly plans) with free dry-run price estimates and a hard spend cap. Enter one prompt per line."
+    )
+    RETURN_TYPES = ("STRING", "STRING", "STRING")
+    RETURN_NAMES = ("batch_id", "urls_json", "info")
+    OUTPUT_TOOLTIPS = (
+        "The GenMagic batch id (or 'estimate' when estimate_only is enabled).",
+        "JSON array of item results and media URLs (or the dry-run estimate JSON).",
+        "Summary of item counts, estimated or billed cost, status, and balance.",
+    )
+    FUNCTION = "run_batch"
+
+    @classmethod
+    def INPUT_TYPES(cls):  # noqa: N802
+        return {
+            "required": {
+                "prompts": _prompt_input(
+                    "One prompt per line. Blank lines are skipped. Up to 12 on pay-as-you-go or 100 on monthly plans.",
+                    default="Macro espresso crema pouring into a glass, sunlit cafe\nCold brew swirling with ice cubes, dark marble studio",
+                ),
+                "asset_type": (["video", "image"], {"default": "video", "tooltip": "Generate video clips or images."}),
+                "model": (
+                    "STRING",
+                    {
+                        "default": "auto",
+                        "tooltip": "GenMagic model id (e.g. bytedance/seedance-2.6-flash, kwaivgi/kling-4.5-preview, google/gemini-nano-banana-3). auto = GenMagic default.",
+                    },
+                ),
+                "aspect_ratio": (["9:16", "16:9", "1:1"], {"default": "9:16"}),
+                "duration": (
+                    "INT",
+                    {"default": 5, "min": 0, "max": 30, "tooltip": "Clip length in seconds (video only). 0 = model default."},
+                ),
+                "resolution": (["auto", "480p", "720p", "1080p"], {"default": "auto"}),
+                "sound": (["model default", "on", "off"], {"default": "model default", "tooltip": "Sound for video models that support audio."}),
+                "max_total_cents": (
+                    "INT",
+                    {"default": 0, "min": 0, "max": 1_000_000, "tooltip": "Hard spend cap in US cents (0 = no cap). Refuses cleanly before starting if above cap."},
+                ),
+                "estimate_only": (
+                    "BOOLEAN",
+                    {"default": False, "tooltip": "Free dry-run price check: returns estimated total and balance coverage without starting or charging anything."},
+                ),
+                "wait_for_completion": (
+                    "BOOLEAN",
+                    {"default": False, "tooltip": "Poll until the batch finishes and output every completed asset URL. Off returns immediately with the batch_id."},
+                ),
+                "seed": _seed_input(),
+            },
+            "optional": {
+                "name": ("STRING", {"default": "", "tooltip": "Optional label for this batch in your GenMagic dashboard."}),
+                "style": ("STRING", {"multiline": True, "default": "", "tooltip": "Optional shared style note applied to every item."}),
+                "webhook_url": ("STRING", {"default": "", "tooltip": "Optional public HTTPS URL notified once when the batch finishes."}),
+            },
+        }
+
+    @classmethod
+    def VALIDATE_INPUTS(cls, **kwargs):  # noqa: N802
+        return True
+
+    def run_batch(
+        self,
+        prompts,
+        asset_type,
+        model,
+        aspect_ratio,
+        duration,
+        resolution,
+        sound,
+        max_total_cents,
+        estimate_only,
+        wait_for_completion,
+        seed,
+        name="",
+        style="",
+        webhook_url="",
+    ):
+        items = [line.strip() for line in (prompts or "").splitlines() if line.strip()]
+        if not items:
+            raise ValueError("Prompts list is empty. Enter at least one prompt (one per line).")
+
+        body: dict[str, Any] = {
+            "type": asset_type,
+            "items": items,
+            "aspect_ratio": aspect_ratio,
+        }
+        chosen = catalog.chosen(model)
+        if chosen:
+            body["model"] = chosen
+        if asset_type == "video":
+            if int(duration) > 0:
+                body["duration"] = int(duration)
+            if resolution != "auto":
+                body["resolution"] = resolution
+            if sound != "model default":
+                body["generate_audio"] = sound == "on"
+        if int(max_total_cents) > 0:
+            body["max_total_cents"] = int(max_total_cents)
+        if estimate_only:
+            body["estimate_only"] = True
+        if (name or "").strip():
+            body["name"] = name.strip()
+        if (style or "").strip():
+            body["style"] = style.strip()
+        if (webhook_url or "").strip():
+            body["webhook_url"] = webhook_url.strip()
+
+        client = GenMagicClient()
+        res = client.create_batch(body)
+
+        if estimate_only:
+            est_cents = float(res.get("estimated_total_cents") or 0)
+            parts = [
+                f"estimate: {res.get('items', len(items))} {res.get('type', asset_type)} items",
+                f"model: {res.get('model') or chosen or catalog.AUTO}",
+                f"est_cost: ${est_cents / 100:.2f}",
+                f"limit: {res.get('max_items', 12)}",
+            ]
+            if res.get("balance_cents") is not None:
+                parts.append(f"balance: ${float(res['balance_cents']) / 100:.2f}")
+            if res.get("covered") is not None:
+                parts.append(f"covered: {'yes' if res['covered'] else 'no'}")
+            return ("estimate", json.dumps(res, indent=2), ", ".join(parts))
+
+        batch_id = str(res.get("id") or "")
+        if not batch_id:
+            raise GenMagicError(502, "no_batch", "GenMagic did not return a batch id")
+
+        if wait_for_completion:
+            try:
+                import comfy.utils
+
+                progress = comfy.utils.ProgressBar(len(items))
+            except ImportError:
+                progress = None
+            started = time.monotonic()
+            terminal = {"completed", "cancelled", "waiting_for_credit", "waiting_for_account"}
+            while res.get("status") not in terminal:
+                if time.monotonic() - started > BATCH_WAIT_SECONDS:
+                    raise GenMagicError(
+                        504,
+                        "timeout",
+                        f"Batch {batch_id} was still running after {BATCH_WAIT_SECONDS // 60} minutes. Check it at https://genmagic.co/batches or poll GET /api/v1/batches/{batch_id}.",
+                    )
+                for _ in range(BATCH_POLL_SECONDS):
+                    _interrupted()
+                    time.sleep(1)
+                res = client.get_batch(batch_id)
+                if progress:
+                    counts = res.get("counts") or {}
+                    done = int(counts.get("completed") or 0) + int(counts.get("failed") or 0)
+                    progress.update_absolute(min(done, len(items)), len(items))
+
+        counts = res.get("counts") or {}
+        cost_cents = res.get("cost_cents")
+        est_cents = res.get("estimated_total_cents")
+        parts = [
+            f"batch: {batch_id}",
+            f"status: {res.get('status') or 'in_progress'}",
+            f"model: {res.get('model') or chosen or catalog.AUTO}",
+            f"done: {counts.get('completed', 0)}/{counts.get('total', len(items))}",
+        ]
+        if cost_cents is not None and float(cost_cents) > 0:
+            parts.append(f"cost: ${float(cost_cents) / 100:.2f}")
+        elif est_cents is not None:
+            parts.append(f"est_cost: ${float(est_cents) / 100:.2f}")
+        payload = res.get("items") if isinstance(res.get("items"), list) else res
+        return (batch_id, json.dumps(payload, indent=2), ", ".join(parts))
 
 
 NODE_CLASS_MAPPINGS = {
     "GenMagicImage": GenMagicImage,
     "GenMagicRemoveBackground": GenMagicRemoveBackground,
     "GenMagicVideo": GenMagicVideo,
+    "GenMagicBatch": GenMagicBatch,
     "GenMagicSpeech": GenMagicSpeech,
     "GenMagicMusic": GenMagicMusic,
     "GenMagicText": GenMagicText,
@@ -346,6 +524,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "GenMagicImage": "GenMagic Image",
     "GenMagicRemoveBackground": "GenMagic Remove Background",
     "GenMagicVideo": "GenMagic Video",
+    "GenMagicBatch": "GenMagic Batch (Video & Image)",
     "GenMagicSpeech": "GenMagic Speech",
     "GenMagicMusic": "GenMagic Music",
     "GenMagicText": "GenMagic Text",

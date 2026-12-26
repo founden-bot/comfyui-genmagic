@@ -20,7 +20,7 @@ from urllib.parse import quote, urlparse
 
 import requests
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BASE_URL = os.environ.get("GENMAGIC_BASE_URL", "https://genmagic.co").rstrip("/")
 CLIENT_HEADER = f"comfyui/{VERSION}"
 USER_AGENT = f"comfyui-genmagic/{VERSION}"
@@ -188,6 +188,12 @@ class GenMagicClient:
     def get_video(self, job_id: str) -> tuple[dict[str, Any], Metering]:
         res = self._request("GET", f"/api/v1/videos/{quote(job_id, safe='')}", timeout=90)
         return res.json(), Metering.from_headers(res.headers)
+
+    def create_batch(self, body: dict[str, Any]) -> dict[str, Any]:
+        return self._request("POST", "/api/v1/batches", body=body, timeout=90).json()
+
+    def get_batch(self, batch_id: str) -> dict[str, Any]:
+        return self._request("GET", f"/api/v1/batches/{quote(batch_id, safe='')}", timeout=90).json()
 
     def fetch_media(self, url: str) -> bytes:
         """The bytes of a generated file: a data URL decoded in place, or an https URL on

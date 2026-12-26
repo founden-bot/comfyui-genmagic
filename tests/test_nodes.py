@@ -142,6 +142,116 @@ class NodeTests(unittest.TestCase):
         self.assertEqual(text, "hello")
         self.assertIn("default/model", info)
 
+    def test_batch_estimate_only_sends_dry_run_and_formats_quote(self):
+        res = FakeResponse(
+            200,
+            {
+                "object": "batch.estimate",
+                "type": "video",
+                "model": "bytedance/seedance-2.6-flash",
+                "items": 2,
+                "max_items": 12,
+                "estimated_total_cents": 120,
+                "balance_cents": 500,
+                "covered": True,
+            },
+        )
+        with mock.patch("requests.request", return_value=res) as request, mock.patch.dict(
+            os.environ, {"GENMAGIC_API_KEY": "gm_test"}
+        ):
+            batch_id, urls_json, info = nodes.GenMagicBatch().run_batch(
+                "Shot 1\n\nShot 2\n",
+                "video",
+                "bytedance/seedance-2.6-flash",
+                "9:16",
+                5,
+                "720p",
+                "off",
+                300,
+                True,
+                False,
+                0,
+                name="Coffee Reels",
+                style="Clean studio",
+            )
+        sent = request.call_args.kwargs["json"]
+        self.assertEqual(sent["items"], ["Shot 1", "Shot 2"])
+        self.assertEqual(sent["estimate_only"], True)
+        self.assertEqual(sent["max_total_cents"], 300)
+        self.assertEqual(sent["generate_audio"], False)
+        self.assertEqual(sent["name"], "Coffee Reels")
+        self.assertEqual(batch_id, "estimate")
+        self.assertIn("est_cost: $1.20", info)
+        self.assertIn("covered: yes", info)
+        self.assertEqual(json.loads(urls_json)["estimated_total_cents"], 120)
+
+    def test_batch_submit_and_wait_for_completion_polls_to_urls(self):
+        calls = []
+
+        def fake_request(method, url, **kwargs):
+            calls.append((method, url, kwargs.get("json")))
+            if method == "POST":
+                return FakeResponse(
+                    202,
+                    {
+                        "id": "batch_99",
+                        "object": "batch",
+                        "type": "image",
+                        "model": "google/gemini-nano-banana-3",
+                        "status": "in_progress",
+                        "counts": {"total": 2, "completed": 0, "failed": 0},
+                        "estimated_total_cents": 12,
+                    },
+                )
+            return FakeResponse(
+                200,
+                {
+                    "id": "batch_99",
+                    "object": "batch",
+                    "type": "image",
+                    "model": "google/gemini-nano-banana-3",
+                    "status": "completed",
+                    "counts": {"total": 2, "completed": 2, "failed": 0},
+                    "cost_cents": 12,
+                    "items": [
+                        {"n": 1, "status": "completed", "url": "https://genmagic.co/a.png", "cost_cents": 6},
+                        {"n": 2, "status": "completed", "url": "https://genmagic.co/b.png", "cost_cents": 6},
+                    ],
+                },
+            )
+
+        with mock.patch("requests.request", side_effect=fake_request), mock.patch.object(
+            nodes, "BATCH_POLL_SECONDS", 0
+        ), mock.patch.dict(os.environ, {"GENMAGIC_API_KEY": "gm_test"}):
+            batch_id, urls_json, info = nodes.GenMagicBatch().run_batch(
+                "Bottle\nMug",
+                "image",
+                "google/gemini-nano-banana-3",
+                "1:1",
+                5,
+                "720p",
+                "on",
+                100,
+                False,
+                True,
+                0,
+                webhook_url="https://hooks.example/batch",
+            )
+        self.assertEqual(batch_id, "batch_99")
+        self.assertEqual(calls[0][2]["webhook_url"], "https://hooks.example/batch")
+        self.assertNotIn("duration", calls[0][2])
+        self.assertIn("done: 2/2", info)
+        self.assertIn("cost: $0.12", info)
+        parsed = json.loads(urls_json)
+        self.assertEqual(len(parsed), 2)
+        self.assertEqual(parsed[0]["url"], "https://genmagic.co/a.png")
+
+    def test_batch_empty_prompts_raises_before_network(self):
+        with mock.patch("requests.request") as request:
+            with self.assertRaises(ValueError):
+                nodes.GenMagicBatch().run_batch("   \n\n  ", "video", "auto", "9:16", 5, "auto", "model default", 0, True, False, 0)
+        request.assert_not_called()
+
 
 class CatalogTests(unittest.TestCase):
     def setUp(self):

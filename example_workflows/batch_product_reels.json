@@ -1,0 +1,62 @@
+{
+  "id": "b6d9f12c-84a0-4f7c-9c31-7a91c52d4e10",
+  "revision": 0,
+  "last_node_id": 2,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "GenMagicBatch",
+      "pos": [120, 140],
+      "size": [440, 420],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "batch_id", "type": "STRING", "links": null },
+        { "name": "urls_json", "type": "STRING", "links": [1] },
+        { "name": "info", "type": "STRING", "links": null }
+      ],
+      "properties": { "Node name for S&R": "GenMagicBatch" },
+      "widgets_values": [
+        "Macro espresso crema pouring into a clear glass, sunlit cafe counter, slow motion\nCold brew swirling with ice cubes, dark walnut tabletop, studio lighting\nMatcha whisked in ceramic bowl, soft steam rising, crisp commercial shot",
+        "video",
+        "bytedance/seedance-2.6-flash",
+        "9:16",
+        5,
+        "720p",
+        "off",
+        300,
+        true,
+        false,
+        0,
+        "Q1 Coffee Product Reels",
+        "Crisp commercial lighting, clean composition, 35mm product film look",
+        ""
+      ]
+    },
+    {
+      "id": 2,
+      "type": "Note",
+      "pos": [600, 140],
+      "size": [340, 220],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "GenMagic Batch (Video & Image)\n\n1. estimate_only is ON by default so your first run is a $0 dry-run price check.\n2. Toggle estimate_only OFF to launch the batch under the $3.00 spend cap (max_total_cents = 300).\n3. Pay-as-you-go supports up to 12 items per batch; Monthly Plans (+12% free credit) unlock up to 100 items per batch.\n4. Get a key or plan: https://genmagic.co/pricing?utm_source=comfyui&utm_medium=workflow"
+      ]
+    }
+  ],
+  "links": [],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": { "scale": 1, "offset": [0, 0] }
+  },
+  "version": 0.4
+}

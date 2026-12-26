@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-26)
+
+- Added **GenMagic Batch (Video & Image)** node (`GenMagicBatch`) backed by `POST /api/v1/batches` and `GET /api/v1/batches/{id}`: 1 to 12 items on pay-as-you-go, up to 100 items per batch on monthly plans, free dry-run price estimates (`estimate_only`), hard spend caps (`max_total_cents`), optional webhook notifications, and optional wait-for-completion polling.
+- Added `example_workflows/batch_product_reels.json` ready-to-import ComfyUI workflow.
+- Updated built-in fallback video catalog with Kling 4.5 Preview and Seedance 2.6 Flash.
+
 ## 1.0.0 (2026-10-12)
 
 First release.

@@ -1,18 +1,19 @@
 # GenMagic for ComfyUI
 
-Generate **images, video, speech, music and text** from 450+ AI models inside ComfyUI, with **one API key and one pay-as-you-go balance**: Veo, Kling, Seedance, Hailuo, Wan and Runway for video; Nano Banana, GPT Image, FLUX, Seedream, Recraft and more for images; Lyria for music; Claude, GPT, Gemini, Grok, DeepSeek and Qwen for text. No GPU, no model downloads, no subscription.
+Generate **images, video, multi-asset batches, speech, music and text** from 460+ AI models inside ComfyUI, with **one API key and one balance**: Kling 4.5 Preview, Seedance 2.6 / 2.6 Flash, MAGI-2, HappyWan, Wan 3.0, Veo 3.1, Hailuo and Runway for video; Nano Banana 3, GPT Image 2.6, FLUX 3.1, Seedream, Recraft V4.1 Vector and Remove Background for images; Lyria for music; Claude, GPT, Gemini, Grok, DeepSeek and Qwen for text. No GPU and no model downloads.
 
 [GenMagic](https://genmagic.co/?utm_source=comfyui&utm_medium=integration&utm_campaign=comfy-registry) runs every model through one API, so you pick a model from a dropdown instead of installing a pack per provider.
 
-![GenMagic Image feeding GenMagic Video (image-to-video) in ComfyUI](https://raw.githubusercontent.com/yumaheymans/comfyui-genmagic/main/docs/workflow.png)
+![GenMagic Image feeding GenMagic Video (image-to-video) in ComfyUI](https://raw.githubusercontent.com/founden-bot/comfyui-genmagic/main/docs/workflow.png)
 
 ## Nodes
 
 | Node | What it does | Output |
 | --- | --- | --- |
 | **GenMagic Image** | Text-to-image with any image model, 1 to 4 images. Connect `reference` to transform an image (image-to-image). | `IMAGE`, `info` |
-| **GenMagic Remove Background** | One-node transparent cutout for e-commerce packshots and portraits via Recraft Remove Background. | `IMAGE`, `info` |
-| **GenMagic Video** | Text-to-video with any video model (Wan 3.0, Seedance 2.5, Veo 3.1, HappyWan, Hailuo, Runway), clip length, resolution and sound. Connect `first_frame`, `last_frame`, or `reference_image` for frame-locked or character/product-consistent clips. | `VIDEO`, `info` |
+| **GenMagic Remove Background** | One-node transparent cutout for e-commerce packshots and portraits via Recraft Remove Background. | `IMAGE`, `info`, `MASK` |
+| **GenMagic Video** | Text-to-video with any video model (Kling 4.5, Seedance 2.6, HappyWan, Wan 3.0, Veo 3.1, Hailuo, Runway), clip length, resolution and sound. Connect `first_frame`, `last_frame`, or `reference_image` for frame-locked or character/product-consistent clips. | `VIDEO`, `info` |
+| **GenMagic Batch (Video & Image)** | Render 1 to 12 clips or images in one batch on pay-as-you-go, or up to **100 items per batch** on a monthly plan, with free dry-run price estimates (`estimate_only`), hard spend caps (`max_total_cents`), and optional completion webhooks. | `batch_id`, `urls_json`, `info` |
 | **GenMagic Speech** | Text to speech, read verbatim, optional voice. | `AUDIO`, `info` |
 | **GenMagic Music** | An original track from a description (genre, mood, instruments, tempo). | `AUDIO`, `info` |
 | **GenMagic Text** | Any of 360+ language models, with an optional image to read. Good for writing prompts for the other nodes. | `STRING`, `info` |
@@ -25,7 +26,7 @@ The model dropdowns read GenMagic's live catalog, newest first, so new models ap
 
 - **ComfyUI Manager:** search for **GenMagic** and install.
 - **Comfy CLI:** `comfy node install genmagic`
-- **Manually:** `git clone https://github.com/yumaheymans/comfyui-genmagic` into `ComfyUI/custom_nodes`, then restart ComfyUI. The only dependency, `requests`, already ships with ComfyUI.
+- **Manually:** `git clone https://github.com/founden-bot/comfyui-genmagic` into `ComfyUI/custom_nodes`, then restart ComfyUI. The only dependency, `requests`, already ships with ComfyUI.
 
 Needs ComfyUI 0.3.40 or newer (for the `VIDEO` type).
 
@@ -38,7 +39,7 @@ The key stays in your ComfyUI settings on your machine. It is never written into
 
 ## Pricing
 
-Pay as you go from your GenMagic balance, at each model's own price: an image costs from under a cent, a video clip is priced per second by resolution, text by tokens. The live prices of every model are on [genmagic.co/models](https://genmagic.co/models?utm_source=comfyui&utm_medium=integration&utm_campaign=comfy-registry). A video is billed only when the clip completes; a failed render costs nothing.
+Pay as you go from your GenMagic balance ($5 to $1,000 non-expiring packs), or save with a **Monthly Plan (+12% free credit every month + 100-item Batch API unlocks)**: Pro ($18/mo for $20 credit), Studio ($49/mo for $55 credit), and Agency ($149/mo for $167 credit) at [genmagic.co/pricing](https://genmagic.co/pricing?utm_source=comfyui&utm_medium=integration&utm_campaign=comfy-registry). Live per-model prices are public on [genmagic.co/models](https://genmagic.co/models?utm_source=comfyui&utm_medium=integration&utm_campaign=comfy-registry). A video or batch item is billed only when it completes; failed renders cost $0.
 
 ComfyUI reruns a node only when one of its inputs changes, so queueing the same workflow again does not bill you again. To get a new take, change the node's `seed` (or set it to randomize). The seed is not sent to GenMagic.
 
@@ -46,7 +47,8 @@ ComfyUI reruns a node only when one of its inputs changes, so queueing the same 
 
 The `example_workflows` folder (shown in ComfyUI's template browser under this pack) has:
 
-- **ecommerce_product_video_ad**: loads a product packshot, cuts out the background with GenMagic Remove Background, stages a lifestyle shot on Nano Banana 2.1, and animates a 9:16 Wan 3.0 product ad clip.
+- **batch_product_reels**: runs a multi-clip 9:16 Seedance 2.6 Flash batch with `GenMagic Batch (Video & Image)`, a $3.00 spend cap (`max_total_cents: 300`), and `estimate_only` enabled by default for a $0 dry-run price check before rendering.
+- **ecommerce_product_video_ad**: loads a product packshot, cuts out the background with GenMagic Remove Background, stages a lifestyle shot on Nano Banana 3, and animates a 9:16 Wan 3.0 product ad clip.
 - **text_to_image**: GenMagic Text writes a prompt, GenMagic Image draws it.
 - **image_to_video**: an image animated into a clip with GenMagic Video.
 - **speech_and_music**: a voice line and a music track.
@@ -70,10 +72,3 @@ Your prompts, and any image you connect, are sent to GenMagic and to the provide
 ## License
 
 MIT
-
-## Visual Automation Ecosystems (Make.com, Zapier v1.0.6, n8n v0.2.0)
-
-- **Make.com Public App & 6 Importable Blueprints (incl. spend-capped `/v1/batches`):** [genmagic-make-video-blueprints](https://github.com/founden-bot/genmagic-make-video-blueprints) | [genmagic.co/make](https://genmagic.co/make?utm_source=github&utm_medium=repo&utm_campaign=cross-eco)
-- **Zapier Public App v1.0.6 (1-step `Generate Video` callback + `Start Batch` / `Find Batch`):** [Zapier Recipes](https://github.com/founden-bot/genmagic-make-video-blueprints/blob/main/zapier/README.md) | [genmagic.co/zapier](https://genmagic.co/zapier?utm_source=github&utm_medium=repo&utm_campaign=cross-eco)
-- **n8n Verified Node v0.2.0 (native Batch resource):** [genmagic-n8n-video-workflows](https://github.com/founden-bot/genmagic-n8n-video-workflows) | [genmagic.co/n8n](https://genmagic.co/n8n?utm_source=github&utm_medium=repo&utm_campaign=cross-eco)
-- **100-Item Batches & Annual Plans:** Pay-as-you-go supports 1-12 items per batch (credit never expires); Pro ($18/mo), Studio ($49/mo), and Team & Agency ($149/mo) monthly & annual plans unlock up to 100 items per batch with +11% to +20% bonus credit ([genmagic.co/pricing](https://genmagic.co/pricing?utm_source=github&utm_medium=repo&utm_campaign=cross-eco)).
