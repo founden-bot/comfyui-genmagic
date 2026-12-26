@@ -365,7 +365,7 @@ class GenMagicBatch(_GenMagicNode):
                     "STRING",
                     {
                         "default": "auto",
-                        "tooltip": "GenMagic model id (e.g. bytedance/seedance-2.6-flash, kwaivgi/kling-4.5-preview, google/gemini-nano-banana-3). auto = GenMagic default.",
+                        "tooltip": "GenMagic model id (e.g. bytedance/seedance-2.6-flash, kwaivgi/kling-v4.5-preview, meta/muse-video-2, google/gemini-nano-banana-3). auto = GenMagic default.",
                     },
                 ),
                 "aspect_ratio": (["9:16", "16:9", "1:1"], {"default": "9:16"}),

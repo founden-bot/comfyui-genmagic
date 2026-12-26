@@ -20,7 +20,7 @@ from urllib.parse import quote, urlparse
 
 import requests
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BASE_URL = os.environ.get("GENMAGIC_BASE_URL", "https://genmagic.co").rstrip("/")
 CLIENT_HEADER = f"comfyui/{VERSION}"
 USER_AGENT = f"comfyui-genmagic/{VERSION}"

@@ -1,7 +1,7 @@
 [project]
 name = "genmagic"
 description = "Images, cutouts, video, Batch Video & Image API (up to 100 items), speech, music and text from 460+ AI models (Kling 4.5, Seedance 2.6, HappyWan, Wan, Veo, Nano Banana 3, FLUX 3.1, Lyria, Claude and more) with one GenMagic API key."
-version = "1.2.0"
+version = "1.2.1"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = ["requests>=2.28"]
