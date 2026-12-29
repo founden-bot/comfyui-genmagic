@@ -39,7 +39,7 @@ The key stays in your ComfyUI settings on your machine. It is never written into
 
 ## Pricing
 
-Pay as you go from your GenMagic balance ($5 to $1,000 non-expiring packs), or save with a **Monthly Plan (+12% free credit every month + 100-item Batch API unlocks)**: Pro ($18/mo for $20 credit), Studio ($49/mo for $55 credit), and Agency ($149/mo for $167 credit) at [genmagic.co/pricing](https://genmagic.co/pricing?utm_source=comfyui&utm_medium=integration&utm_campaign=comfy-registry). Live per-model prices are public on [genmagic.co/models](https://genmagic.co/models?utm_source=comfyui&utm_medium=integration&utm_campaign=comfy-registry). A video or batch item is billed only when it completes; failed renders cost $0.
+Pay as you go from your GenMagic balance ($5 to $1,000 packs, valid for 12 months), or save with a **Monthly Plan (+12% free credit every month + 100-item Batch API unlocks)**: Pro ($18/mo for $20 credit), Studio ($49/mo for $55 credit), and Agency ($149/mo for $167 credit) at [genmagic.co/pricing](https://genmagic.co/pricing?utm_source=comfyui&utm_medium=integration&utm_campaign=comfy-registry). Live per-model prices are public on [genmagic.co/models](https://genmagic.co/models?utm_source=comfyui&utm_medium=integration&utm_campaign=comfy-registry). A video or batch item is billed only when it completes; failed renders cost $0.
 
 ComfyUI reruns a node only when one of its inputs changes, so queueing the same workflow again does not bill you again. To get a new take, change the node's `seed` (or set it to randomize). The seed is not sent to GenMagic.
 
