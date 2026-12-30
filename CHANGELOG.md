@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (2026-12-30)
+
+- Added two commercial agency workflow templates (`commercial_ad_variants_muse_video_2.json` and `agency_kling45_ugc_batch.json`) targeting Meta Muse Video 2 ($0.045/s w/ audio) and Kling 4.5 Preview ($0.0672/s w/ audio) with `$0` dry-run price checks and hard spend caps.
+- Updated documentation for 43 live video models, pay-per-result packs from $5 (12-month validity), and Studio ($49/mo, $490/yr) & Team/Agency ($149/mo, $1,490/yr) 100-item Batch API plans.
+
 ## 1.2.0 (2026-12-26)
 
 - Added **GenMagic Batch (Video & Image)** node (`GenMagicBatch`) backed by `POST /api/v1/batches` and `GET /api/v1/batches/{id}`: 1 to 12 items on pay-as-you-go, up to 100 items per batch on monthly plans, free dry-run price estimates (`estimate_only`), hard spend caps (`max_total_cents`), optional webhook notifications, and optional wait-for-completion polling.
