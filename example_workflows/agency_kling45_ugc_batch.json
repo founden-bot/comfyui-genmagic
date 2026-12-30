@@ -1,0 +1,62 @@
+{
+  "id": "c7b8e112-90ab-4f43-8a19-2f3e6b1d4588",
+  "revision": 0,
+  "last_node_id": 2,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "GenMagicBatch",
+      "pos": [120, 140],
+      "size": [440, 420],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "batch_id", "type": "STRING", "links": null },
+        { "name": "urls_json", "type": "STRING", "links": [1] },
+        { "name": "info", "type": "STRING", "links": null }
+      ],
+      "properties": { "Node name for S&R": "GenMagicBatch" },
+      "widgets_values": [
+        "Handheld 9:16 creator holding vitamin C serum dropper by sunlit bathroom mirror, natural authentic smile, crisp label\nClose-up B-roll of golden serum drop landing on clean glass dish, soft macro studio reflection, commercial skincare ad\nCreator applying serum in morning window light, warm natural skin texture, editorial UGC social ad",
+        "video",
+        "kwaivgi/kling-v4.5-preview",
+        "9:16",
+        5,
+        "480p",
+        "on",
+        400,
+        true,
+        false,
+        0,
+        "Agency UGC Batch (Kling 4.5 Preview)",
+        "Authentic UGC lighting, sharp product label, smooth natural camera motion",
+        ""
+      ]
+    },
+    {
+      "id": 2,
+      "type": "Note",
+      "pos": [600, 140],
+      "size": [360, 240],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "Agency UGC Batch on Kling 4.5 Preview ($0.0672/s w/ audio)\n\n1. estimate_only is ON for a $0 dry-run quote.\n2. Turn estimate_only OFF to render under the $4.00 spend cap.\n3. Add up to 100 prompts on Studio ($49/mo) or Team & Agency ($149/mo) plans; pay-as-you-go packs from $5 run up to 12 items per batch.\n4. Key & plans: https://genmagic.co/agencies?utm_source=comfyui&utm_medium=workflow&utm_campaign=v130-commercial"
+      ]
+    }
+  ],
+  "links": [],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": { "scale": 1, "offset": [0, 0] }
+  },
+  "version": 0.4
+}
