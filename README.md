@@ -47,6 +47,8 @@ ComfyUI reruns a node only when one of its inputs changes, so queueing the same 
 
 The `example_workflows` folder (shown in ComfyUI's template browser under this pack) has:
 
+- **commercial_ad_variants_muse_video_2**: renders 9:16 commercial product ad variants on Meta Muse Video 2 ($0.045/s with audio) with `$0` dry-run estimation and a $2.50 spend cap.
+- **agency_kling45_ugc_batch**: renders multi-clip 9:16 UGC social ads on Kling 4.5 Preview ($0.0672/s with audio) under a $4.00 cap; scales up to 100 items per batch on Studio ($49/mo) or Team & Agency ($149/mo) plans.
 - **batch_product_reels**: runs a multi-clip 9:16 Seedance 2.6 Flash batch with `GenMagic Batch (Video & Image)`, a $3.00 spend cap (`max_total_cents: 300`), and `estimate_only` enabled by default for a $0 dry-run price check before rendering.
 - **ecommerce_product_video_ad**: loads a product packshot, cuts out the background with GenMagic Remove Background, stages a lifestyle shot on Nano Banana 3, and animates a 9:16 Wan 3.0 product ad clip.
 - **text_to_image**: GenMagic Text writes a prompt, GenMagic Image draws it.
