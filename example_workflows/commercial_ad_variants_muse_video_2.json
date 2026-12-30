@@ -1,0 +1,62 @@
+{
+  "id": "e4a9c210-3f72-4a91-9b18-8c2d5e6f1023",
+  "revision": 0,
+  "last_node_id": 2,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "GenMagicBatch",
+      "pos": [120, 140],
+      "size": [440, 420],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "batch_id", "type": "STRING", "links": null },
+        { "name": "urls_json", "type": "STRING", "links": [1] },
+        { "name": "info", "type": "STRING", "links": null }
+      ],
+      "properties": { "Node name for S&R": "GenMagicBatch" },
+      "widgets_values": [
+        "Macro commercial shot of ceramic skincare bottle misted with fine water droplets on sunlit travertine stone, slow push-in\nMinimalist studio sweep across matte black espresso machine brewing rich golden crema, warm tungsten key light\nOverhead flat-lay of artisan sourdough loaf sliced open with rising steam on dark oak counter, crisp 35mm food commercial",
+        "video",
+        "meta/muse-video-2",
+        "9:16",
+        5,
+        "720p",
+        "on",
+        250,
+        true,
+        false,
+        0,
+        "Q1 Commercial Ad Variants (Muse Video 2)",
+        "Clean agency commercial color grade, crisp product lighting, natural motion",
+        ""
+      ]
+    },
+    {
+      "id": 2,
+      "type": "Note",
+      "pos": [600, 140],
+      "size": [360, 240],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "Commercial Ad Variants on Meta Muse Video 2 ($0.045/s with audio)\n\n1. estimate_only is ON so the first run quotes exact cost at $0.\n2. Flip estimate_only OFF to generate all variants under the $2.50 hard spend cap.\n3. Switch model to bytedance/seedance-2.6-flash ($0.099/s) or kwaivgi/kling-v4.5-preview ($0.067/s) without changing nodes.\n4. Pay-as-you-go from $5 (valid 12 mo) or Studio ($49/mo) / Agency ($149/mo) for 100-item batches: https://genmagic.co/pricing?utm_source=comfyui&utm_medium=workflow&utm_campaign=v130-commercial"
+      ]
+    }
+  ],
+  "links": [],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": { "scale": 1, "offset": [0, 0] }
+  },
+  "version": 0.4
+}
